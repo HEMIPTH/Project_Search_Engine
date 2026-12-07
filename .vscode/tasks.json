@@ -9,9 +9,11 @@
                 "-fcolor-diagnostics",
                 "-fansi-escape-codes",
                 "-g",
+                "-std=c++17",
                 "${workspaceFolder}/main.cpp",
                 "${workspaceFolder}/file_loader.cpp",
                 "${workspaceFolder}/search_engine.cpp",
+                "${workspaceFolder}/cli.cpp",
                 "-o",
                 "${workspaceFolder}/search_engine"
             ],
