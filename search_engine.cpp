@@ -16,7 +16,6 @@ int countInLine(const std::string& line, const std::string& ask) {
     // Пока совпаденеи найдено (npos означает, что не найдено)
     while (pos != std::string::npos) {
         count++;
-        
         // pos + ask.size() - сдвиг на длину найденного слова, чтобы цикл while не находил одно и то же место бесконечно.
         pos = line.find(ask, pos + ask.size()); // Ищем следующее совпадение сразу после текущего
     }
