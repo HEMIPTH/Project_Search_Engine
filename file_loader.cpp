@@ -1,67 +1,55 @@
 #include "file_loader.h"
 
-#include <dirent.h> // Работа с папками через указатель DIR* и структуру dirent
+#include <filesystem> // Работа с папками 
 #include <fstream>
 #include <iostream>
 #include <vector>
 
+// Функция проверки корректно ли введен путь к папке и существует ли сама папка
 bool isDirectoryValid(const std::string& dirPath) {
-    DIR* dir = opendir(dirPath.c_str()); // Пытаемся открыть папку
-    if (dir == nullptr) {
-        return false; // Директория не существует или не может быть открыта
+    bool pathExists = std::filesystem::exists(dirPath); // Идёт ли путь к папке, а не к файлу
+    bool isFolder = std::filesystem::is_directory(dirPath); // Существует ли сама папка
+
+    if (pathExists && isFolder) {
+        return true;
+    } else {
+        return false;
     }
-    closedir(dir);
-    return true; // Директория существует и может быть открыта
 }
 
-bool istxtFile(const std::string& filename) {
-    if (filename.size() <= 4) {
-        return false; // Имя файла слишком короткое, чтобы быть .txt
-    }
-    return filename.substr(filename.size() - 4) == ".txt"; // Проверка расширения файла
-}
-
-std::string extractFileName(const std::string& filePath) {
-    int lastSlash = -1;
-    for (int i = 0; i < filePath.size(); i++) {
-        if (filePath[i] == '/') {
-            lastSlash = i;
-        }
-    }
-
-    if (lastSlash != -1) {
-        return filePath.substr(lastSlash + 1); // Возвращаем имя файла после последнего слэша
-    }
-    return filePath; // Если слэша нет, возвращаем весь путь как имя файла
-}
-
+// Функция для извлечения ссылок на файлы из папки
 std::vector<std::string> getTextFilePaths(const std::string& dirPath) {
     std::vector<std::string> filePaths;
 
-    DIR* dir = opendir(dirPath.c_str());
-    if (dir == nullptr) {
-        return filePaths; // Директория не существует или не может быть открыта
+    // Проверка папки на существование
+    if (!isDirectoryValid(dirPath)) {
+        return filePaths;
     }
 
-    struct dirent* entry = readdir(dir); // Читаем первый элемент в папке
-    while (entry != nullptr) {
-        std::string name = entry -> d_name; // Получаем имя файла из структуры через указатель
+    std::filesystem::directory_iterator it(dirPath); // Итератор, который указывает на первый элемент в папке
+    std::filesystem::directory_iterator end; // Итератор для обозначения конца папки
 
-        if (istxtFile(name)) {
-            filePaths.push_back(dirPath + "/" + name); // Добавляем полный путь к файлу в вектор
+    // Проходимся по всей папке и берем только файлы с ".txt"
+    while (it != end) {
+        if (it -> is_regular_file()) { // Проверка через указатель что это именно файл, а не папка
+            std::string extension = it -> path().extension().string(); // Запись расширения файла в отдельную переменную
+            
+            if (extension == ".txt") {
+                std::string fullPath = it -> path().string(); // Если расширение подходит то берем полный путь к файлу
+                filePaths.push_back(fullPath); // Добавляем его в вектор
+            }
         }
-
-        entry = readdir(dir); // Читаем следующий элемент в папке
+        it++; // Переходим к следующему файлу
     }
 
-    closedir(dir);
-    return filePaths; // Возвращаем вектор с полными путями к текстовым
+    return filePaths; // Возвращаем вектор с полными путями к текстовым файлам
 }
 
+// Функция для чтения содержимого файла 
 Document loadSingleDocument(const std::string& filePath) {
     Document doc;
     doc.filepath = filePath;
-    doc.filename = extractFileName(filePath);
+    doc.filename = std::filesystem::path(filePath).filename().string(); // Записываем имя файла в переменную
 
     std::ifstream file(filePath); // Открываем файл для чтения
     if (!file.is_open()) {
@@ -78,6 +66,7 @@ Document loadSingleDocument(const std::string& filePath) {
     return doc; // Возвращаем заполненную структуру Document
 }
 
+// Функция, которая прогоняет все файлы из папки через getTextFilePaths и загружает их в общий вектор
 std::vector<Document> loadAllDocuments(const std::string& dirPath) {
     std::vector<Document> documents;
     std::vector<std::string> paths = getTextFilePaths(dirPath); // Получаем список путей к текстовым файлам в директории
