@@ -15,10 +15,12 @@ std::string getPathUser() {
         // Если папка в другом месте то нужно указать полный путь к ней, например: C:/Users/User/Documents/test_data
         std::cout << "Введите путь к папке с .txt файлами: ";
         // Передаём введенный путь в переменную "path"
-        std::getline(std::cin, path); 
+        if (!std::getline(std::cin, path)) {
+            return "/exit";
+        }
 
         // Проверка на существование папки
-        if (isDirectoryValid(path)) {
+        if (path == "/exit" || isDirectoryValid(path)) {
             valid = true;
         } else {
             std::cout << "Ошибка: Директория не существует или не может быть открыта." << std::endl;
@@ -33,7 +35,10 @@ std::string searchAskUser() {
 
     while (ask.empty()) {
         std::cout << "Введите слово(словосочетание) для поиска: ";
-        std::getline(std::cin, ask);
+        // Если введена пустая строка
+        if (!std::getline(std::cin, ask)) {
+            return "/exit";
+        }
 
         if (ask.empty()) {
             std::cout << "Ошибка: Строка поиска не может быть пустой." << std::endl;
