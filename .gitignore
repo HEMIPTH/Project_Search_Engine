@@ -4,6 +4,8 @@
 *.o
 test
 search_engine
+*.bkp
+.$*
 
 # Системные файлы macOS
 .DS_Store
