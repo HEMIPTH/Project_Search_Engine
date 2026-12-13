@@ -23,7 +23,7 @@ int countInLine(const std::string& line, const std::string& ask) {
 }
 
 // Функция для поиска строки в одном документе
-SearchResult searchInDocument(const Document& doc, const std::string& ask) {
+SearchResult searchInDoc(const Document& doc, const std::string& ask) {
     SearchResult result;
     result.filename = doc.filename; // Устанавливаем имя файла в результат поиска
 
@@ -44,7 +44,7 @@ std::vector<SearchResult> searchAll(const std::vector<Document>& docs, const std
     std::vector<SearchResult> results;
 
     for (int i = 0; i < docs.size(); i++) {
-        SearchResult res = searchInDocument(docs[i], ask); // Выполняем поиск в текущем документе
+        SearchResult res = searchInDoc(docs[i], ask); // Выполняем поиск в текущем документе
 
         if (res.matches > 0) {
             results.push_back(res); // Если есть совпадения, добавляем результат в список результатов
