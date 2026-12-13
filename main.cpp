@@ -6,17 +6,26 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 int main() {
     
     std::setlocale(LC_ALL, "");
 #ifdef _WIN32
-    SetConsloseCP(65001);       // Ввод русского тескта в UTF-8 на Windows
+    SetConsoleCP(65001);       // Ввод русского тескта в UTF-8 на Windows
     SetConsoleOutputCP(65001);  // Вывод русского тескта в UTF-8 на Windows
 #endif
 
     std::cout << "Для того , чтобы завершить работу программы напишите в терминале /exit " << std::endl;
     
     std::string dirPath = getPathUser(); // Получение пути к папке с файлами
+    // Пользователь ввел "/exit"
+    if (dirPath == "/exit") {
+        std::cout << "Работа завершена" << std::endl;
+        return 0;
+    }
     std::vector<Document> docs = loadAllDocuments(dirPath); // Загрузка всех документов в программу
     
     // Если в папке нет .txt файлов
